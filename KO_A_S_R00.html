@@ -53,9 +53,9 @@ button[aria-pressed="true"]{background:var(--accent);color:var(--card);border-co
   <h2>Recut request</h2>
   <p class="note" style="margin-top:2px">Same questions, in the same order, as RECUT.bat. This page checks the entry and gives you the lines to use. It does not copy files or start Alphacam: run RECUT.bat with these entries, then Automation Manager on the folder it names.</p>
   <form id="rForm" novalidate>
-    <label>Van number <input id="rVan" inputmode="numeric" autocomplete="off" placeholder="e.g. 5400"></label>
+    <label>DRV number <input id="rVan" inputmode="numeric" autocomplete="off" placeholder="e.g. 5400"></label>
     <label>Cabinet <input id="rCab" value="KO_A_S" readonly></label>
-    <label>Revision the van was cut from <select id="rRev"><option value="">Choose</option><option>R00</option></select></label>
+    <label>Revision (from the sticker) <select id="rRev"><option value="">Choose</option><option selected>R00</option></select></label>
     <label>Part IDs, commas between <input id="rIds" autocomplete="off" placeholder="001,KDR101"></label>
     <label>How many of each (1 to 10) <input id="rQty" type="number" min="1" max="10" value="1"></label>
     <label>Reason <select id="rWhy"><option value="">Choose</option><option value="1">1 damaged in handling</option><option value="2">2 machining fault</option><option value="3">3 edging fault</option><option value="4">4 board or colour fault</option><option value="5">5 other</option></select></label>
@@ -154,7 +154,7 @@ tbody tr{cursor:pointer}tbody tr:last-child td{border-bottom:0}tbody tr.on{backg
 <section class="sec">
   <h2>Router stickers</h2>
   <div class="stk" id="stk"></div>
-  <p class="note">Each sticker has one QR code. It opens this page on that part: the part slides into its place in the cabinet, and the Recut this part button sits at the top. Print the stickers from the A4 PDF (3 x 6 sheet, 70 x 47 mm cells) at actual size; this page cannot print.</p>
+  <p class="note">Each sticker has one QR code. It opens this page on that part: the part slides into its place in the cabinet, and the Recut this part button sits at the top. Print the stickers from the A4 PDF (3 x 7 sheet, 62 x 42 mm labels) at actual size; this page cannot print.</p>
   <p class="note">Read from the STEP as modelled: nothing is redrawn or corrected. Holes under 12 mm are left out of the 3D outlines. "Meets" is a box-contact test, not a joint check. Build order is suggested until a build proves it. Fitted ticks stay in this browser only.</p>
   <p class="note" style="font-size:11px">Designed and issued by Parth Patel</p>
 </section>
@@ -2554,10 +2554,10 @@ addEventListener("resize",draw);layout();
 const view=()=>{const m=/^#(p|recut)-([A-Z]{0,3}\d{3})$/.exec(location.hash),i=m?P.findIndex(p=>p.no===m[2]):-1;
   if(i>=0){sel=i;panel();const rc=m[1]==="recut";$("recut").hidden=!rc;if(rc&&!$("rIds").value)$("rIds").value=P[i].no;if(m[1]==="p"&&window.__slide){window.__slide(i);if(innerWidth<821)$("stage").scrollIntoView({block:"start"})}}else{$("recut").hidden=true;panel()}};
 $("optWhere").onclick=()=>{$("recut").hidden=true;if(location.hash==="#p-"+P[sel].no){window.__slide&&window.__slide(sel)}else location.hash="p-"+P[sel].no;$("stage").scrollIntoView({block:"nearest"})};
-$("optRecut").onclick=()=>{$("rIds").value=P[sel].no;location.hash="recut-"+P[sel].no;$("recut").hidden=false;$("recut").scrollIntoView({block:"nearest"})};
+$("optRecut").onclick=()=>{$("rIds").value=P[sel].no;$("rRev").value=REV;if(!$("rQty").value)$("rQty").value=1;location.hash="recut-"+P[sel].no;$("recut").hidden=false;$("recut").scrollIntoView({block:"nearest"})};
 // recut request: Automation Rulebook by PP A5 (revision never guessed), A6 (board from the part), A7 (any error stops), A9 lanes, A10 log line, A11 max 10
-function recutCheck(v){const e=[];if(!/^\d{3,6}$/.test(v.van))e.push("Type the van number (digits only).");
-  if(v.rev!==REV)e.push("Choose the revision the van was cut from. Released: "+REV+".");
+function recutCheck(v){const e=[];if(!/^\d{3,6}$/.test(v.van))e.push("Type the DRV number (digits only).");
+  if(v.rev!==REV)e.push("Choose the revision. This cabinet is released as "+REV+".");
   const ids=v.ids.split(",").map(s=>s.trim().toUpperCase()).filter(Boolean),ok=P.map(p=>p.no);
   if(!ids.length)e.push("Type at least one part ID.");
   const bad=ids.filter(i=>!ok.includes(i));if(bad.length)e.push("Not in "+CAB+"_("+REV+"): "+bad.join(", ")+". Valid: "+ok.join(", ")+".");
